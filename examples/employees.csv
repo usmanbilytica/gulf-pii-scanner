@@ -1,0 +1,4 @@
+employee_id,الاسم,national_id,mobile,iban,email,department
+E-1001,أحمد العتيبي,1045123674,0551234567,SA0380000000608010167519,ahmed@example.com,Finance
+E-1002,Sara Khan,2456781232,+966 50 111 2233,SA0380000000608010167519,sara@example.com,IT
+E-1003,فاطمة القحطاني,1098765439,٠٥٠٥١٢٣٤٥٦,,fatima@example.com,HR

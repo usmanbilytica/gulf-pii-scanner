@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gulf-pii-scanner"
+version = "0.1.0"
+description = "Find Saudi and UAE personal data (National ID, Iqama, Emirates ID, IBAN, mobile) in tabular files, with real check-digit validation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Usman Ahmad"}]
+keywords = ["pii", "pdpl", "data-governance", "saudi-arabia", "uae", "data-classification", "arabic"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Security", "Topic :: Database"]
+
+[project.scripts]
+gulf-pii = "gulf_pii.cli:main"
+
+[tool.setuptools]
+packages = ["gulf_pii"]

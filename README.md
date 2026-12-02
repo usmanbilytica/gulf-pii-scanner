@@ -1,0 +1,92 @@
+# gulf-pii-scanner
+
+**Find Saudi and UAE personal data in your tables before it ends up in a dashboard, a data lake or an LLM prompt.**
+
+[![tests](https://github.com/usmanbilytica/gulf-pii-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/usmanbilytica/gulf-pii-scanner/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+
+Every data or AI project in Saudi Arabia now starts with the same question: *which columns hold personal data?* Saudi Arabia's Personal Data Protection Law (PDPL) and the National Data Management Office (NDMO) standards expect you to know, classify and protect them. Most teams answer by reading column names, which misses `ref_no` columns full of national IDs and flags `customer_id` columns that are harmless.
+
+`gulf-pii-scanner` looks at the **values**, and it validates them properly:
+
+| Identifier | How it is checked |
+|---|---|
+| Saudi National ID | 10 digits, starts with `1`, valid check digit |
+| Saudi Iqama (resident ID) | 10 digits, starts with `2`, valid check digit |
+| UAE Emirates ID | 15 digits, starts with `784`, valid Luhn check digit, dashes allowed |
+| Saudi / UAE IBAN (plus QA, KW, BH, OM) | Correct length per country and ISO 13616 mod-97 check |
+| Saudi / UAE mobile | `05…`, `+966 5…`, `00971 5…` and other common formats |
+| Email | Standard pattern |
+| Names, birth dates, addresses, nationality | Column-name hints in **English and Arabic** (`الاسم`، `العنوان`، `الجنسية`) |
+
+It also understands **Arabic-Indic digits** (`٠٥٥١٢٣٤٥٦٧`), which most PII tools silently skip.
+
+Because every ID is checked against its check digit, a random 10-digit order number is not reported as a national ID. Fewer false alarms means people actually trust the report.
+
+## Quick start
+
+```bash
+pip install git+https://github.com/usmanbilytica/gulf-pii-scanner
+gulf-pii scan examples/employees.csv
+```
+
+```
+| Column      | Personal data? | Detected type                   | Match rate | Name hint   | Masked examples                    |
+|-------------|----------------|---------------------------------|------------|-------------|------------------------------------|
+| employee_id | no             | -                               | 0%         | -           | -                                  |
+| الاسم        | yes            | -                               | 0%         | person_name | -                                  |
+| national_id | yes            | saudi_national_id, saudi_iqama  | 100%       | -           | 1******674, 2******232, 1******439 |
+| mobile      | yes            | saudi_mobile                    | 100%       | -           | 0******567, +************233, ...  |
+| iban        | yes            | saudi_iban                      | 100%       | -           | S********************519           |
+| email       | yes            | email                           | 100%       | -           | a*************com, ...             |
+| department  | no             | -                               | 0%         | -           | -                                  |
+
+5 of 7 columns look like personal data: الاسم, national_id, mobile, iban, email
+```
+
+Examples are **masked in the report**, so the scan output itself is safe to share with your data governance office.
+
+Add `--json` for machine-readable output, for example to feed a data catalog such as OpenMetadata or DataHub.
+
+## Use it in Python
+
+```python
+from gulf_pii import detect, is_saudi_national_id, scan_csv, to_markdown
+
+detect("SA03 8000 0000 6080 1016 7519")   # 'saudi_iban'
+is_saudi_national_id("١٠٨٧٦٥٤٣٢١")         # Arabic-Indic digits are fine
+
+findings = scan_csv("customers.csv", max_rows=5000)
+print(to_markdown(findings))
+personal_columns = [f.column for f in findings if f.is_personal]
+```
+
+`scan_rows(header, rows)` works with any iterator of rows, so you can feed it a database cursor or a pandas `itertuples()` sample.
+
+## Where it fits
+
+1. **Before a data migration or lakehouse load:** find the columns that need masking or restricted access.
+2. **Before an LLM or RAG project:** make sure national IDs and IBANs don't end up in prompts, embeddings or logs.
+3. **During data classification:** give your data governance team a first, evidence-based list of personal-data columns to review.
+
+This tool finds candidates; it does not decide your classification. The final call on how each dataset is classified and protected belongs to your data management office under PDPL and the NDMO standards.
+
+## Roadmap
+
+- [ ] Qatar, Kuwait, Bahrain and Oman national ID formats
+- [ ] Saudi Commercial Registration (CR) and VAT numbers
+- [ ] Parquet and database connectors
+- [ ] Arabic person-name detection from values, not just column names
+
+Contributions are welcome, especially ID formats from other GCC countries. Please include a test with a synthetic, valid example. **Never commit real personal data.**
+
+## Related work
+
+- [Gulf Text-to-SQL Bench](https://github.com/usmanbilytica/arabic-text-to-sql-bench): does an LLM still write correct SQL when the question is asked in Gulf dialect?
+- [Awesome GCC Data & AI](https://github.com/usmanbilytica/awesome-gcc-data-ai): open data, NDMO and PDPL rules, Arabic LLMs and tools for the region.
+
+## Author
+
+Built by [Usman Ahmad](https://github.com/usmanbilytica), Co-Founder & Global CEO of [Bilytica](https://bilytica.sa), a Riyadh data and AI company. MIT licensed.
