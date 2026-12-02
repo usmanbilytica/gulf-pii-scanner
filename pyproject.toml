@@ -18,3 +18,7 @@ gulf-pii = "gulf_pii.cli:main"
 
 [tool.setuptools]
 packages = ["gulf_pii"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
