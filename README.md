@@ -3,7 +3,7 @@
 **Find Saudi and UAE personal data in your tables before it ends up in a dashboard, a data lake or an LLM prompt.**
 
 [![tests](https://github.com/usmanbilytica/gulf-pii-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/usmanbilytica/gulf-pii-scanner/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
