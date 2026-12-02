@@ -79,10 +79,13 @@ This tool finds candidates; it does not decide your classification. The final ca
 - [ ] Saudi Commercial Registration (CR) and VAT numbers
 - [ ] Parquet and database connectors
 - [ ] Arabic person-name detection from values, not just column names
+- [x] Saudi and UAE ID validation proposed upstream to Microsoft Presidio ([data-privacy-stack/presidio#2588](https://github.com/data-privacy-stack/presidio/pull/2588)), so teams already using Presidio can detect them in free text
 
 Contributions are welcome, especially ID formats from other GCC countries. Please include a test with a synthetic, valid example. **Never commit real personal data.**
 
 ## Related work
+
+- [Microsoft Presidio](https://github.com/data-privacy-stack/presidio): the open-source PII detection framework. Use Presidio for free text and documents; use this tool to profile table columns. The Saudi National ID, Iqama and Emirates ID recognizers are proposed there in [#2588](https://github.com/data-privacy-stack/presidio/pull/2588).
 
 - [Gulf Text-to-SQL Bench](https://github.com/usmanbilytica/arabic-text-to-sql-bench): does an LLM still write correct SQL when the question is asked in Gulf dialect?
 - [Awesome GCC Data & AI](https://github.com/usmanbilytica/awesome-gcc-data-ai): open data, NDMO and PDPL rules, Arabic LLMs and tools for the region.
