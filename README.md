@@ -74,7 +74,7 @@ Mobile numbers and emails are common in test fixtures, so they block only with `
 ```yaml
 repos:
   - repo: https://github.com/usmanbilytica/gulf-pii-scanner
-    rev: v0.2.1
+    rev: v0.3.0
     hooks:
       - id: gulf-pii
 ```
@@ -86,7 +86,7 @@ repos:
 - uses: actions/setup-python@v5
   with:
     python-version: "3.12"
-- uses: usmanbilytica/gulf-pii-scanner@v0.2.1
+- uses: usmanbilytica/gulf-pii-scanner@v0.3.0
   with:
     paths: "data/**/*.csv data/**/*.parquet"
 ```
