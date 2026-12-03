@@ -6,6 +6,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![pre-commit hook](https://img.shields.io/badge/pre--commit-hook-orange)
 
 Every data or AI project in Saudi Arabia now starts with the same question: *which columns hold personal data?* Saudi Arabia's Personal Data Protection Law (PDPL) and the National Data Management Office (NDMO) standards expect you to know, classify and protect them. Most teams answer by reading column names, which misses `ref_no` columns full of national IDs and flags `customer_id` columns that are harmless.
 
@@ -50,6 +51,45 @@ Examples are **masked in the report**, so the scan output itself is safe to shar
 
 Add `--json` for machine-readable output, for example to feed a data catalog such as OpenMetadata or DataHub.
 
+## Stop personal data before it is committed
+
+Real customer extracts end up in Git more often than anyone admits: a sample CSV for a demo, a fixture for a test, a "temporary" export for an analyst. Once pushed, the data sits in history and in every clone.
+
+`gulf-pii check` is a guardrail for that moment. It exits with status 1 when a CSV, TSV or Parquet file holds a **validated** National ID, Iqama, Emirates ID or GCC IBAN, and prints only masked examples:
+
+```
+$ gulf-pii check examples/employees.csv
+examples/employees.csv: personal data found
+  column 'national_id': saudi_iqama, saudi_national_id (e.g. 1******674, 2******232, 1******439)
+  column 'iban': saudi_iban (e.g. S********************519, S********************519)
+```
+
+Mobile numbers and emails are common in test fixtures, so they block only with `--strict`. Synthetic IDs with a wrong check digit pass, which makes safe test data easy: change the last digit.
+
+**pre-commit** (`.pre-commit-config.yaml`):
+
+```yaml
+repos:
+  - repo: https://github.com/usmanbilytica/gulf-pii-scanner
+    rev: v0.2.0
+    hooks:
+      - id: gulf-pii
+```
+
+**GitHub Actions**:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.12"
+- uses: usmanbilytica/gulf-pii-scanner@v0.2.0
+  with:
+    paths: "data/**/*.csv data/**/*.parquet"
+```
+
+Parquet needs the optional extra: `pip install "gulf-pii-scanner[parquet] @ git+https://github.com/usmanbilytica/gulf-pii-scanner"`.
+
 ## Use it in Python
 
 ```python
@@ -77,7 +117,9 @@ This tool finds candidates; it does not decide your classification. The final ca
 
 - [ ] Qatar, Kuwait, Bahrain and Oman national ID formats
 - [ ] Saudi Commercial Registration (CR) and VAT numbers
-- [ ] Parquet and database connectors
+- [x] Parquet and TSV files
+- [x] Pre-commit hook and GitHub Action that block commits containing validated IDs
+- [ ] Database connectors
 - [ ] Arabic person-name detection from values, not just column names
 - [x] Saudi and UAE ID validation proposed upstream to Microsoft Presidio ([data-privacy-stack/presidio#2588](https://github.com/data-privacy-stack/presidio/pull/2588)), so teams already using Presidio can detect them in free text
 

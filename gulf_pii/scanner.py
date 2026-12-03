@@ -81,8 +81,41 @@ def scan_rows(header: list[str], rows: Iterable[list[str]], max_rows: int = 1000
 def scan_csv(path: str, max_rows: int = 1000, encoding: str = "utf-8-sig") -> list[ColumnFinding]:
     with open(path, newline="", encoding=encoding) as f:
         reader = csv.reader(f)
-        header = next(reader)
+        header = next(reader, [])
         return scan_rows(header, reader, max_rows=max_rows)
+
+
+def scan_parquet(path: str, max_rows: int = 1000) -> list[ColumnFinding]:
+    """Scan the first `max_rows` rows of a Parquet file. Needs the optional `pyarrow` package."""
+    try:
+        import pyarrow.parquet as pq
+    except ImportError as exc:  # pragma: no cover - depends on the environment
+        raise RuntimeError("Parquet support needs pyarrow: pip install 'gulf-pii-scanner[parquet]'") from exc
+    parquet_file = pq.ParquetFile(path)
+    header = list(parquet_file.schema_arrow.names)
+    rows: list[list[str]] = []
+    for batch in parquet_file.iter_batches(batch_size=min(max_rows, 1000)):
+        columns = [batch.column(i).to_pylist() for i in range(batch.num_columns)]
+        for values in zip(*columns):
+            rows.append(["" if v is None else str(v) for v in values])
+            if len(rows) >= max_rows:
+                break
+        if len(rows) >= max_rows:
+            break
+    return scan_rows(header, rows, max_rows=max_rows)
+
+
+def scan_file(path: str, max_rows: int = 1000) -> list[ColumnFinding]:
+    """Scan a CSV, TSV or Parquet file, chosen by its extension."""
+    lower = path.lower()
+    if lower.endswith(".parquet"):
+        return scan_parquet(path, max_rows=max_rows)
+    if lower.endswith(".tsv"):
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            reader = csv.reader(f, delimiter="\t")
+            header = next(reader, [])
+            return scan_rows(header, reader, max_rows=max_rows)
+    return scan_csv(path, max_rows=max_rows)
 
 
 def to_markdown(findings: list[ColumnFinding]) -> str:

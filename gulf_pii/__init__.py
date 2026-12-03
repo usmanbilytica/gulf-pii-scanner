@@ -1,6 +1,6 @@
 """gulf-pii-scanner: find Saudi and UAE personal data in tabular files."""
 
-from .scanner import ColumnFinding, mask, scan_csv, scan_rows, to_json, to_markdown
+from .scanner import ColumnFinding, mask, scan_csv, scan_file, scan_parquet, scan_rows, to_json, to_markdown
 from .validators import (
     detect,
     iban_valid,
@@ -15,4 +15,4 @@ from .validators import (
     normalize_digits,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -83,3 +83,48 @@ def test_scan_csv(tmp_path):
     assert not findings["city"].is_personal
     assert not findings["customer_id"].is_personal
     assert "national_id" in to_markdown(list(findings.values()))
+
+
+def _write_csv(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def test_check_fails_on_validated_ids_and_masks_them(tmp_path, capsys):
+    from gulf_pii.cli import main
+
+    leaky = tmp_path / "customers.csv"
+    _write_csv(leaky, ["ref_no", "city"], [[SA_ID, "Riyadh"], [IQAMA, "Jeddah"]])
+    assert main(["check", str(leaky)]) == 1
+    out = capsys.readouterr().out
+    assert "ref_no" in out and "saudi_national_id" in out
+    assert SA_ID not in out  # the report never prints a full ID
+
+
+def test_check_passes_synthetic_ids_with_wrong_check_digit(tmp_path):
+    from gulf_pii.cli import main
+
+    fixture = tmp_path / "fixture.csv"
+    bad = SA_ID[:-1] + str((int(SA_ID[-1]) + 1) % 10)
+    _write_csv(fixture, ["national_id", "phone"], [[bad, "0551234567"]])
+    assert main(["check", str(fixture)]) == 0
+    assert main(["check", "--strict", str(fixture)]) == 1  # mobile numbers block only in strict mode
+
+
+def test_tsv_and_parquet_are_scanned(tmp_path):
+    import pytest
+
+    from gulf_pii import scan_file
+
+    tsv = tmp_path / "data.tsv"
+    tsv.write_text(f"id\tname\n{EID}\tAli\n", encoding="utf-8")
+    assert scan_file(str(tsv))[0].detected_type == "uae_emirates_id"
+
+    pa = pytest.importorskip("pyarrow")
+    import pyarrow.parquet as pq
+
+    pq.write_table(pa.table({"iban": ["SA0380000000608010167519"], "n": [1]}), tmp_path / "d.parquet")
+    findings = scan_file(str(tmp_path / "d.parquet"))
+    assert findings[0].detected_type == "saudi_iban"

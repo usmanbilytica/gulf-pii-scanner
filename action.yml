@@ -1,0 +1,32 @@
+name: Gulf PII guard
+description: Fail the build when data files contain Saudi or UAE national IDs, Iqamas, Emirates IDs or IBANs.
+author: Usman Ahmad
+branding:
+  icon: shield
+  color: green
+inputs:
+  paths:
+    description: Space-separated files or glob patterns to check.
+    required: false
+    default: "**/*.csv **/*.tsv **/*.parquet"
+  strict:
+    description: Also fail on mobile numbers and emails.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}[parquet]"
+    - shell: bash
+      env:
+        GULF_PII_PATHS: ${{ inputs.paths }}
+        GULF_PII_STRICT: ${{ inputs.strict }}
+      run: |
+        shopt -s globstar nullglob
+        files=()
+        for pattern in $GULF_PII_PATHS; do files+=($pattern); done
+        if [ ${#files[@]} -eq 0 ]; then echo "No data files to check."; exit 0; fi
+        flag=""
+        if [ "$GULF_PII_STRICT" = "true" ]; then flag="--strict"; fi
+        gulf-pii check $flag "${files[@]}"

@@ -12,5 +12,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install . pytest
+      - run: pip install ".[parquet]" pytest
       - run: pytest -q
+
+  action:
+    # Runs the published GitHub Action against a clean file and a leaky one.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          mkdir -p selftest
+          printf 'order_no,city\n1087654320,Riyadh\n' > selftest/clean.csv
+      - name: Clean file passes
+        uses: ./
+        with:
+          paths: "selftest/*.csv"
+      - name: Leaky file fails
+        id: leaky
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: "examples/employees.csv"
+      - name: Expect the leaky check to have failed
+        if: steps.leaky.outcome != 'failure'
+        run: exit 1

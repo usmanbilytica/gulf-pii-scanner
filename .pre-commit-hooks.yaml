@@ -1,0 +1,6 @@
+- id: gulf-pii
+  name: Block Saudi and UAE personal data
+  description: Fails when a CSV, TSV or Parquet file contains a validated Saudi National ID, Iqama, Emirates ID or GCC IBAN.
+  entry: gulf-pii check
+  language: python
+  files: \.(csv|tsv|parquet)$
