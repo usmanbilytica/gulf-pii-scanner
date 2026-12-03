@@ -93,6 +93,22 @@ repos:
 
 Parquet needs the optional extra: `pip install "gulf-pii-scanner[parquet] @ git+https://github.com/usmanbilytica/gulf-pii-scanner"`.
 
+## Use it with Microsoft Presidio
+
+For free text (emails, support tickets, chat logs, LLM prompts) use [Presidio](https://github.com/data-privacy-stack/presidio) with the Gulf recognizers from this package. They apply the same check-digit validation and accept Arabic-Indic digits:
+
+```python
+from presidio_analyzer import AnalyzerEngine
+from gulf_pii.presidio import add_gulf_recognizers   # pip install "gulf-pii-scanner[presidio]"
+
+analyzer = AnalyzerEngine()
+add_gulf_recognizers(analyzer.registry)
+analyzer.analyze("Iqama 2345678904, Emirates ID 784-1990-1234567-6", language="en")
+# SA_IQAMA 0.65 (raised by the word "Iqama"), AE_EMIRATES_ID 1.0
+```
+
+Entity names (`SA_NATIONAL_ID`, `SA_IQAMA`, `AE_EMIRATES_ID`) match the recognizers proposed upstream in [presidio#2588](https://github.com/data-privacy-stack/presidio/pull/2588), so switching to the built-in ones later needs no change to your anonymizer settings.
+
 ## Use it in Python
 
 ```python
@@ -122,6 +138,7 @@ This tool finds candidates; it does not decide your classification. The final ca
 - [ ] Saudi Commercial Registration (CR) and VAT numbers
 - [x] Parquet and TSV files
 - [x] Pre-commit hook and GitHub Action that block commits containing validated IDs
+- [x] Microsoft Presidio recognizers for free text
 - [ ] Database connectors
 - [ ] Arabic person-name detection from values, not just column names
 - [x] Saudi and UAE ID validation proposed upstream to Microsoft Presidio ([data-privacy-stack/presidio#2588](https://github.com/data-privacy-stack/presidio/pull/2588)), so teams already using Presidio can detect them in free text
