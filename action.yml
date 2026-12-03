@@ -1,5 +1,5 @@
-name: Gulf PII guard
-description: Fail the build when data files contain Saudi or UAE national IDs, Iqamas, Emirates IDs or IBANs.
+name: Gulf PII Guard
+description: Block Saudi National IDs, Iqamas, UAE Emirates IDs and GCC IBANs from being committed in CSV, TSV or Parquet files.
 author: Usman Ahmad
 branding:
   icon: shield
