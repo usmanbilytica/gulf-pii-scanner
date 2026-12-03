@@ -7,6 +7,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![pre-commit hook](https://img.shields.io/badge/pre--commit-hook-orange)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Gulf%20PII%20Guard-blue?logo=github)](https://github.com/marketplace/actions/gulf-pii-guard)
 
 Every data or AI project in Saudi Arabia now starts with the same question: *which columns hold personal data?* Saudi Arabia's Personal Data Protection Law (PDPL) and the National Data Management Office (NDMO) standards expect you to know, classify and protect them. Most teams answer by reading column names, which misses `ref_no` columns full of national IDs and flags `customer_id` columns that are harmless.
 
@@ -21,6 +22,8 @@ Every data or AI project in Saudi Arabia now starts with the same question: *whi
 | Saudi / UAE mobile | `05…`, `+966 5…`, `00971 5…` and other common formats |
 | Email | Standard pattern |
 | Names, birth dates, addresses, nationality | Column-name hints in **English and Arabic** (`الاسم`، `العنوان`، `الجنسية`) |
+
+**In CI:** add [Gulf PII Guard](https://github.com/marketplace/actions/gulf-pii-guard) from GitHub Marketplace and any pull request that commits a real Saudi or UAE ID fails, with only masked values in the log. [Setup below.](#stop-personal-data-before-it-is-committed)
 
 It also understands **Arabic-Indic digits** (`٠٥٥١٢٣٤٥٦٧`), which most PII tools silently skip.
 
@@ -71,7 +74,7 @@ Mobile numbers and emails are common in test fixtures, so they block only with `
 ```yaml
 repos:
   - repo: https://github.com/usmanbilytica/gulf-pii-scanner
-    rev: v0.2.0
+    rev: v0.2.1
     hooks:
       - id: gulf-pii
 ```
@@ -83,7 +86,7 @@ repos:
 - uses: actions/setup-python@v5
   with:
     python-version: "3.12"
-- uses: usmanbilytica/gulf-pii-scanner@v0.2.0
+- uses: usmanbilytica/gulf-pii-scanner@v0.2.1
   with:
     paths: "data/**/*.csv data/**/*.parquet"
 ```
