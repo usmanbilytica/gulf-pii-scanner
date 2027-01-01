@@ -5,6 +5,7 @@ from .validators import (
     detect,
     iban_valid,
     is_email,
+    is_qatar_id,
     is_saudi_iban,
     is_saudi_iqama,
     is_saudi_mobile,
