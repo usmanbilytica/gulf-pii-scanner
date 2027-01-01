@@ -2,6 +2,7 @@ import csv
 
 from gulf_pii import (
     detect,
+    is_qatar_id,
     is_saudi_iban,
     is_saudi_iqama,
     is_saudi_mobile,
@@ -46,6 +47,31 @@ def test_emirates_id():
     assert is_uae_emirates_id(EID)
     assert is_uae_emirates_id(f"{EID[:3]}-{EID[3:7]}-{EID[7:14]}-{EID[14]}")
     assert not is_uae_emirates_id("123" + EID[3:])
+
+
+def make_qatar_id(century: str, year: str, country: str, sequence: str) -> str:
+    """Build a synthetic 11-digit Qatar ID (never use real issued IDs)."""
+    return f"{century}{year}{country}{sequence}"
+
+
+def test_qatar_id():
+    qid_1990s = make_qatar_id("2", "90", "634", "00001")  # Qatar, born 1990
+    qid_2000s = make_qatar_id("3", "05", "356", "00002")  # India, born 2005
+    assert is_qatar_id(qid_1990s)
+    assert is_qatar_id(qid_2000s)
+    assert detect(qid_1990s) == "qatar_id"
+
+    # Arabic-Indic digits are normalized
+    arabic_qid = qid_1990s.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+    assert is_qatar_id(arabic_qid)
+
+    # Invalid century digit, length, or ISO 3166-1 numeric code
+    assert not is_qatar_id(make_qatar_id("1", "90", "634", "00001"))
+    assert not is_qatar_id(make_qatar_id("4", "90", "634", "00001"))
+    assert not is_qatar_id(make_qatar_id("2", "90", "000", "00001"))
+    assert not is_qatar_id(make_qatar_id("2", "90", "999", "00001"))
+    assert not is_qatar_id(qid_1990s[:-1])  # 10 digits
+    assert not is_qatar_id(qid_1990s + "0")  # 12 digits
 
 
 def test_ibans():
